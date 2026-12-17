@@ -4,7 +4,7 @@ Firmware aberto para a câmera dupla **A28** (app iCSee/XMEye) com
 [OpenIPC](https://openipc.org) e o [Divinus](https://github.com/OpenIPC/divinus). A câmera passa a mandar só a imagem da **lente PTZ**
 (a de baixo), com:
 
-- RTSP em `rtsp://IP:554/` (1920x1080, H.264, ~12 fps, ~1,2 Mbps);
+- RTSP em `rtsp://IP:554/` (1920x1080, H.264, ~6–7 fps, ~1,2 Mbps);
 - ONVIF na porta 8080 (perfis, PTZ, eventos), testado com DVR Multi/Intelbras
   e com o VMS Multi GIGA;
 - motor PTZ por ONVIF, pela página `http://IP:8080/ptz` e por `/api/ptz`;
@@ -303,7 +303,9 @@ câmera volta exatamente como estava, com o app iCSee.
   Deixe o slot vazio e grave pelo DVR/NVR ou VMS (RTSP/ONVIF).
 - A lente fixa (de cima) não é transmitida, mas o sensor dela continua ligado
   (o `isp` do fabricante sobe os dois).
-- ~12 fps (o mesmo do firmware original nesta placa).
+- ~6–7 fps de fato (o stream anuncia 12 fps, mas um quadro sai a cada 0,16 s;
+  medido em 17/12 pelo Wi-Fi). Subir o fps é uma correção no encoder, para um
+  próximo release.
 - Cores um pouco mais apagadas que no firmware original; ajuste em
   `/etc/ptz_cor`.
 - Sem áudio.
