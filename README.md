@@ -55,10 +55,16 @@ Pela serial (3 furos na placa, 115200 8N1) o boot original mostra
 ![Serial soldada na placa da A28](docs/serial-a28.jpg)
 
 Os 3 furos ficam na borda da placa principal, ao lado do furo de fixação.
-Na foto, da esquerda para a direita: **amarelo = RX**, **laranja = TX**,
-**marrom = GND**. Use um adaptador USB-serial de **3,3 V** (não 5 V), a
-115200 8N1, e não ligue o VCC do adaptador. O TX de um lado vai no RX do
-outro; se não aparecer nada no terminal, inverta o amarelo e o laranja.
+Na foto, da esquerda para a direita (o nome é o pino da **placa**):
+
+| Fio | Pino da placa | Liga no adaptador |
+| --- | --- | --- |
+| amarelo | RX | TX |
+| laranja | TX | RX |
+| marrom | GND | GND |
+
+Use um adaptador USB-serial de **3,3 V** (não 5 V), a 115200 8N1, e não
+ligue o VCC do adaptador.
 
 Se o SoC, a flash ou os sensores forem outros, **não grave**: a imagem não vai
 funcionar (o kernel, os pinos e o tuning são desta placa).
