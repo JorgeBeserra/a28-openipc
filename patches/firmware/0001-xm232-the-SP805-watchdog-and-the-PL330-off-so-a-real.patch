@@ -1,0 +1,39 @@
+From 2d9abbdaabe552236a5293ce3f42eb82625ee502 Mon Sep 17 00:00:00 2001
+From: Jorge <5083403+JorgeBeserra@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 10:59:18 +0000
+Subject: [PATCH 1/2] xm232: the SP805 watchdog and the PL330 off, so a real
+ X6S-WEQ-H boots
+
+On a real XM232 board (X6S-WEQ-H, XM232W1) the kernel took an external
+abort on the first read of the SP805 at 0x20060000, and of the PL330 at
+0x20020000, and the camera went quiet after U-Boot and reset. The
+camera's vendor kernel registers neither. With both off (the
+XM530_SP805_WDT and XM530_PL330 options of OpenIPC/linux) it boots to
+a login and loads every module. It is left without a watchdog
+there (/dev/watchdog was the SP805, OpenIPC/firmware#2611).
+
+Needs OpenIPC/linux "xm530: the SP805 watchdog and the PL330
+optional, off on a real XM232"; without it the two lines do nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PDhhwSVrmrjhVSea7X91Nf
+---
+ br-ext-chip-xiongmai/board/xm530/xm232.generic.config | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/br-ext-chip-xiongmai/board/xm530/xm232.generic.config b/br-ext-chip-xiongmai/board/xm530/xm232.generic.config
+index dda559a..6501ec1 100644
+--- a/br-ext-chip-xiongmai/board/xm530/xm232.generic.config
++++ b/br-ext-chip-xiongmai/board/xm530/xm232.generic.config
+@@ -277,6 +277,8 @@ CONFIG_MACH_XM530=y
+ CONFIG_XM530_MACHINE_NAME="xm232"
+ CONFIG_XM530_V200=y
+ # CONFIG_XM530_SP804_LATCH is not set
++# CONFIG_XM530_SP805_WDT is not set
++# CONFIG_XM530_PL330 is not set
+ CONFIG_DEFAULT_BUSCLK=50000000
+ CONFIG_ARM_TIMER_SP804=y
+ 
+-- 
+2.43.0
+

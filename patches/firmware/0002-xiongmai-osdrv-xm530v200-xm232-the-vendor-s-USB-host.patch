@@ -1,0 +1,74 @@
+From a751d7e4bf3ec98548063d162e4c5a8f22922716 Mon Sep 17 00:00:00 2001
+From: Jorge <5083403+JorgeBeserra@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 10:59:19 +0000
+Subject: [PATCH 2/2] xiongmai-osdrv-xm530v200: xm232: the vendor's USB host
+ for the X6S-WEQ-H Wi-Fi
+
+On a real X6S-WEQ-H the ATBM6132CU never enumerated: open_dwc2 brings
+up no device there, and open_xm_usb0 resets the PHY under a running
+host. With the vendor's dwc2.ko and xm_usb0.ko the dongle enumerates
+and wlan0 comes up. Only this board's Wi-Fi profile and the XM232's
+load_xiongmai change; the other V200 boards keep the open modules.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PDhhwSVrmrjhVSea7X91Nf
+---
+ general/overlay/etc/wireless/usb                  | 15 +++++++++++----
+ .../files/xm232/load_xiongmai                     |  6 ++++--
+ 2 files changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/general/overlay/etc/wireless/usb b/general/overlay/etc/wireless/usb
+index ebcb3a4..78a187d 100755
+--- a/general/overlay/etc/wireless/usb
++++ b/general/overlay/etc/wireless/usb
+@@ -446,10 +446,17 @@ fi
+ # only loads after S40network, so the profile loads them. The
+ # dongle's power pad is cycled as the vendor's wifi_pdn.ko does: output high
+ # (off) for 2 s, then low (on) for 2 s; pad register 0x10020000 + 4 * pad.
+-# $1: power pad, 0 for none. $2: driver module.
++# $1: power pad, 0 for none. $2: driver module. $3: vendor-usb for the
++# vendor's dwc2.ko and xm_usb0.ko (on a real X6S-WEQ-H nothing enumerates
++# on open_dwc2).
+ xm_v200_wifi() {
+-	modprobe open_dwc2 2>/dev/null || modprobe dwc2
+-	modprobe open_xm_usb0 2>/dev/null || modprobe xm_usb0
++	if [ "$3" = "vendor-usb" ]; then
++		modprobe dwc2
++		modprobe xm_usb0
++	else
++		modprobe open_dwc2 2>/dev/null || modprobe dwc2
++		modprobe open_xm_usb0 2>/dev/null || modprobe xm_usb0
++	fi
+ 	if [ "$1" -gt 0 ]; then
+ 		pad=$(printf 0x%x $((0x10020000 + $1 * 4)))
+ 		devmem "$pad" 32 0xc00
+@@ -493,7 +500,7 @@ fi
+ 
+ # XM232 X6S-WEQ-H: ATBM6132CU, its power pad 11 (the vendor's wifi_pdn value)
+ if [ "$1" = "atbm606x-xm232-x6s-weq-h" ]; then
+-	xm_v200_wifi 11 atbm606x_wifi_usb
++	xm_v200_wifi 11 atbm606x_wifi_usb vendor-usb
+ 	exit $?
+ fi
+ 
+diff --git a/general/package/xiongmai-osdrv-xm530v200/files/xm232/load_xiongmai b/general/package/xiongmai-osdrv-xm530v200/files/xm232/load_xiongmai
+index d4ed16e..bbc5c10 100755
+--- a/general/package/xiongmai-osdrv-xm530v200/files/xm232/load_xiongmai
++++ b/general/package/xiongmai-osdrv-xm530v200/files/xm232/load_xiongmai
+@@ -102,9 +102,11 @@ insert_ko() {
+ 	# The kernel's xm_v200_sd, not the vendor's sdio0_sd: that hands the
+ 	# arasan driver its own kernel's platform data layout.
+ 	modprobe xm_v200_sd detect=1 pdn="$SDIO_PDN"
++	# The vendor's USB host: with open_dwc2 nothing enumerates on a real
++	# X6S-WEQ-H, and open_xm_usb0 resets the PHY under a running host.
+ 	# modprobe: a Wi-Fi profile (/etc/wireless/usb) may have loaded them already
+-	modprobe open_dwc2 2>/dev/null || modprobe dwc2
+-	modprobe open_xm_usb0 2>/dev/null || modprobe xm_usb0
++	modprobe dwc2
++	modprobe xm_usb0
+ }
+ 
+ remove_ko() {
+-- 
+2.43.0
+

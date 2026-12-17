@@ -1,0 +1,46 @@
+From 208d60b1e48ada834bb47bb5d0df338432d30068 Mon Sep 17 00:00:00 2001
+From: Jorge <5083403+JorgeBeserra@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 11:00:10 +0000
+Subject: [PATCH 1/2] libxmv200: the XM232's macroblock QP follows the rate
+ control
+
+The XM232 job wrote +0x3c8 = 0x29 (0x1e for H.265) and left +0x3cc at
+its reset value, so the engine kept every macroblock's QP between 41 and
+51 whatever QP the rate control picked: a 1080p IDR came out at 27 KB
+with 2 Mbit/s asked, blocky. The vendor's jobs bound it to the
+picture's QP and up to 5 above, and so does this.
+
+On an A28 (XM232, SC2331) at 1080p 12 fps: ~1.2 Mbit/s, QP 25..31,
+no more blocks.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PDhhwSVrmrjhVSea7X91Nf
+---
+ libraries/libxmv200/venc.c | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/libraries/libxmv200/venc.c b/libraries/libxmv200/venc.c
+index c12b6d9..198dcf1 100644
+--- a/libraries/libxmv200/venc.c
++++ b/libraries/libxmv200/venc.c
+@@ -1261,7 +1261,16 @@ static int encode(struct xmv200_venc *v, const struct xmv200_frame *f,
+     reg(v, 0x408, idr ? 0 : 0x31cf0000 | ramp[k - 1 < 4 ? k - 1 : 4]);
+     /* the codec: no register says it but the rate control's +0x3c8 and an
+      * H.264 slice header's bits past its last whole byte */
+-    reg(v, 0x3c8, v->avc ? 0x29 : 0x1e);
++    /* +0x3c8..+0x3cc: the bounds the engine keeps each macroblock's QP in
++     * (the vendor's: the picture's QP and up to 5 above). Fixed at 41..51
++     * (H.264) they held every picture there whatever the rate control said:
++     * a 1080p IDR of 27 KB at 2 Mbit/s asked. */
++    {
++      uint32_t q = idr ? v->qp_i : v->qp;
++
++      reg(v, 0x3c8, q);
++      reg(v, 0x3cc, q + 5 > 51 ? 51 : q + 5);
++    }
+     reg(v, 0x52c, hdr_bits);
+     reg(v, 0x530, hdr_nbits);
+     /* a snapshot: the engine's JPEG of the same source, to jphys */
+-- 
+2.43.0
+
