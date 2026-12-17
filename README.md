@@ -61,9 +61,9 @@ funcionar (o kernel, os pinos e o tuning são desta placa).
 - No Windows: [NeoProgrammer](https://github.com/OpenIPC/wiki/blob/master/en/help-programmer.md)
   ou AsProgrammer. No Linux/macOS: `flashrom`.
 - Cabo de rede (para o primeiro acesso) ou um adaptador USB-serial 3,3 V.
-- Os arquivos do Release `a28-ptz16` deste repositório:
-  - `openipc-xm232-a28-ptz16-8MB.bin`: a flash inteira (8 MB);
-  - `rootfs.squashfs.xm232-a28-ptz16`: só o rootfs, para o sysupgrade;
+- Os arquivos do Release `v1.0` deste repositório:
+  - `openipc-xm232-a28-v1.0-8MB.bin`: a flash inteira (8 MB);
+  - `rootfs.squashfs.xm232-a28-v1.0`: só o rootfs, para o sysupgrade;
   - `uImage.xm232`: o kernel corrigido (o mesmo que está na imagem de 8 MB);
   - `SHA256SUMS` e `MD5SUMS`.
 
@@ -71,7 +71,7 @@ Confira o hash antes de gravar:
 
 ```sh
 sha256sum -c SHA256SUMS          # Linux/macOS
-certutil -hashfile openipc-xm232-a28-ptz16-8MB.bin MD5   # Windows, compare com MD5SUMS
+certutil -hashfile openipc-xm232-a28-v1.0-8MB.bin MD5   # Windows, compare com MD5SUMS
 ```
 
 ## 3. Backup da flash original (obrigatório)
@@ -102,12 +102,12 @@ certutil -hashfile openipc-xm232-a28-ptz16-8MB.bin MD5   # Windows, compare com 
 
 Com o clip ainda encaixado e a câmera sem energia:
 
-- NeoProgrammer: *Open* `openipc-xm232-a28-ptz16-8MB.bin`, *Erase*, *Write*,
+- NeoProgrammer: *Open* `openipc-xm232-a28-v1.0-8MB.bin`, *Erase*, *Write*,
   *Verify*.
 - flashrom:
 
   ```sh
-  flashrom -p ch341a_spi -w openipc-xm232-a28-ptz16-8MB.bin
+  flashrom -p ch341a_spi -w openipc-xm232-a28-v1.0-8MB.bin
   ```
 
   (o flashrom apaga, grava e verifica sozinho.)
@@ -257,20 +257,20 @@ No PC (PowerShell, cmd ou terminal), na pasta onde está o arquivo:
 
 ```sh
 # 1. hash no PC
-certutil -hashfile rootfs.squashfs.xm232-a28-ptz16 MD5     # Windows
-md5sum rootfs.squashfs.xm232-a28-ptz16                      # Linux/macOS
+certutil -hashfile rootfs.squashfs.xm232-a28-v1.0 MD5     # Windows
+md5sum rootfs.squashfs.xm232-a28-v1.0                      # Linux/macOS
 
 # 2. copia para a RAM da câmera (o -O é obrigatório: o dropbear não tem sftp)
-scp -O rootfs.squashfs.xm232-a28-ptz16 root@IP_DA_CAMERA:/tmp/
+scp -O rootfs.squashfs.xm232-a28-v1.0 root@IP_DA_CAMERA:/tmp/
 
 # 3. confere o hash na câmera (tem que bater com o passo 1)
-ssh root@IP_DA_CAMERA "md5sum /tmp/rootfs.squashfs.xm232-a28-ptz16"
+ssh root@IP_DA_CAMERA "md5sum /tmp/rootfs.squashfs.xm232-a28-v1.0"
 
 # 4. para o vídeo, para liberar memória
 ssh root@IP_DA_CAMERA "killall divinus isp; sleep 2"
 
 # 5. grava o rootfs; a câmera reinicia sozinha no fim
-ssh root@IP_DA_CAMERA "sysupgrade --rootfs=/tmp/rootfs.squashfs.xm232-a28-ptz16 --force_ver"
+ssh root@IP_DA_CAMERA "sysupgrade --rootfs=/tmp/rootfs.squashfs.xm232-a28-v1.0 --force_ver"
 ```
 
 - O passo 5 derruba o SSH no meio (*Connection reset by peer*): é normal. A
@@ -377,7 +377,7 @@ Base: o `rootfs.squashfs.xm232` do OpenIPC
 mkdir pecas
 cp divinus ispcor mmzreset xm232.bin pecas/
 # kmotor.ko e st/ (o chroot do isp do fabricante): copie do rootfs do Release
-unsquashfs -d rel rootfs.squashfs.xm232-a28-ptz16
+unsquashfs -d rel rootfs.squashfs.xm232-a28-v1.0
 cp -a rel/usr/lib/ptz/kmotor.ko rel/usr/lib/ptz/st pecas/
 sudo sh tools/montar_rootfs.sh rootfs.squashfs.xm232 pecas rootfs_novo.squashfs
 ```
@@ -402,7 +402,7 @@ sh tools/montar_imagem.sh u-boot-xm232-nor.bin uImage.xm232 rootfs_novo.squashfs
 O U-Boot é o do OpenIPC:
 [`u-boot-xm232-nor.bin`](https://github.com/OpenIPC/firmware/releases/download/latest/u-boot-xm232-nor.bin).
 
-> O Release `a28-ptz16` foi montado antes desta reorganização, com o
+> O Release `v1.0` foi montado antes desta reorganização, com o
 > Divinus do branch `xm232-ptz` (opções por variável de ambiente). Um
 > rootfs montado com este repositório e o branch `xm232` faz o mesmo,
 > com as opções no `divinus.yaml`.
