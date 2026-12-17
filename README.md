@@ -61,7 +61,7 @@ funcionar (o kernel, os pinos e o tuning são desta placa).
 - No Windows: [NeoProgrammer](https://github.com/OpenIPC/wiki/blob/master/en/help-programmer.md)
   ou AsProgrammer. No Linux/macOS: `flashrom`.
 - Cabo de rede (para o primeiro acesso) ou um adaptador USB-serial 3,3 V.
-- Os arquivos do Release `v1.0` deste repositório:
+- Os arquivos do [Release `v1.0`](https://github.com/JorgeBeserra/a28-openipc/releases/tag/v1.0) deste repositório:
   - `openipc-xm232-a28-v1.0-8MB.bin`: a flash inteira (8 MB);
   - `rootfs.squashfs.xm232-a28-v1.0`: só o rootfs, para o sysupgrade;
   - `uImage.xm232`: o kernel corrigido (o mesmo que está na imagem de 8 MB);
